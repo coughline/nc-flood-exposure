@@ -65,3 +65,6 @@ Fill these in as you go. This becomes the case study.
   - **Issue:** The state's server moves flood zones about 2.7 ft (NAD83 to WGS84) on export, and DuckDB does not move them back. Overture's outlines are also labeled WGS84, so the join compares like with like.
   - **Size:** If the outlines actually follow NAD83, the 1% count would be 1,661 instead of 1,654 (65 buildings change). The audit did not settle which fits better.
   - **Handling:** The audit page corrects the photo position. The join is unchanged.
+- [x] Scale to the whole state?
+  - **Choice (2026-12-26):** No. The project stays a Wake County pilot.
+  - **Effect:** No county rankings, and the map data stays small enough for GitHub Pages.

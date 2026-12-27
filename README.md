@@ -1,16 +1,17 @@
 # Every building's flood exposure
 
-How many buildings in North Carolina sit in mapped floodplains, and where is that exposure concentrated?
+How many buildings in Wake County, North Carolina sit in mapped floodplains, and where is that exposure concentrated?
+
+**Live map:** https://coughline.github.io/nc-flood-exposure/
 
 This measures **exposure**, not flood risk or damage.
 
-## Plan
-1. Pilot on Wake County, then scale to the state.
-2. Get building footprints from Overture Maps.
-3. Get flood zones (NC Floodplain Mapping Program / FEMA NFHL) and county boundaries.
-4. Join buildings to zones; sample ground elevation per building.
-5. Audit a random sample by hand and publish the error rate.
-6. Build a web map (PMTiles) and county rankings for the portfolio.
+## Steps
+1. Get building footprints from Overture Maps.
+2. Get flood zones (NC Floodplain Mapping Program) and the county boundary.
+3. Join buildings to zones; sample ground elevation per building.
+4. Audit a random sample by hand and publish the error rate.
+5. Build a web map (PMTiles) for the portfolio.
 
 ## Run the pipeline (PowerShell)
     python -m venv .venv
