@@ -40,8 +40,8 @@ The page is in `docs`, which GitHub Pages can serve as is. Rebuild its data afte
 The audit figures in `docs\index.html` are typed in by hand, so update them if the audit or the counting rules change.
 
 ## Data and credit
-- Buildings: Overture Maps Foundation (includes OpenStreetMap data). Check Overture's attribution and license page before publishing.
-- Flood zones: NC Floodplain Mapping Program, effective flood hazard areas. Check its terms of use before publishing.
+- Buildings: Overture Maps Foundation. Includes data © OpenStreetMap contributors, Microsoft and Esri Community Maps contributors. The building data in `docs\layers` is derived from it and shared under the same [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/).
+- Flood zones: NC Floodplain Mapping Program, effective flood hazard areas.
 - County boundary: North Carolina Geodetic Survey.
 - Ground elevation: NC OneMap, statewide lidar elevation grid (DEM03).
 - Basemap: OpenFreeMap, OpenMapTiles and OpenStreetMap contributors.
