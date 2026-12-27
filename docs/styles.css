@@ -1,0 +1,74 @@
+/* Colors and type follow the Terrain style guide in the portfolio-site repo. */
+@font-face { font-family: "Familjen Grotesk"; font-weight: 400; font-display: swap; src: url("vendor/familjen-grotesk-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Familjen Grotesk"; font-weight: 700; font-display: swap; src: url("vendor/familjen-grotesk-latin-700-normal.woff2") format("woff2"); }
+:root {
+  color-scheme: light;
+  --deep: #0e4a5a;
+  --ink: #12333c;
+  --ink-soft: #33545c;
+  --ochre: #e2ab62;
+  --sand: #efd595;
+  --snow: #f4ece6;
+  --white: #ffffff;
+  --line: #dbe3e4;
+  --radius: 4px;
+  --font: "Familjen Grotesk", system-ui, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--white); color: var(--ink); font: 400 17px/1.5 var(--font); }
+a { color: inherit; text-underline-offset: 4px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+main {
+  display: grid; height: 100dvh;
+  grid-template: "intro map" auto "details map" minmax(0, 1fr) / 400px minmax(0, 1fr);
+}
+.intro { grid-area: intro; padding: 24px; background: var(--deep); color: var(--white); }
+.intro .muted { color: inherit; }
+.map-area { grid-area: map; position: relative; }
+.details { grid-area: details; overflow-y: auto; padding: 0 24px; border-right: 1px solid var(--line); }
+#map { position: absolute; inset: 0; background: #eeede6; }
+
+h1 { font-size: 32px; line-height: 1.04; text-wrap: balance; letter-spacing: -0.02em; font-weight: 700; margin-block: 4px 16px; }
+h2 { font-size: 24px; line-height: 1.1; letter-spacing: -0.02em; font-weight: 700; margin-bottom: 10px; }
+.headline strong { display: block; font-size: 3rem; line-height: 1; font-weight: 700; letter-spacing: -0.02em; color: var(--sand); margin-bottom: 8px; }
+.muted, dd, footer { color: var(--ink-soft); }
+.small, footer { font-size: 0.875rem; }
+.details section { padding-block: 24px; }
+.details section + section { border-top: 1px solid var(--line); }
+.details p + p, .sources + p { margin-top: 10px; }
+
+.legend { list-style: none; margin-bottom: 10px; }
+.legend label { display: grid; grid-template-columns: auto 14px 1fr auto; gap: 10px; align-items: center; padding-block: 7px; cursor: pointer; }
+.legend li + li { border-top: 1px solid var(--line); }
+.swatch { width: 14px; height: 14px; }
+.count { font-variant-numeric: tabular-nums; }
+input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--deep); }
+.toggle { display: flex; gap: 10px; align-items: center; margin-top: 12px; cursor: pointer; }
+
+dl div { padding-block: 8px; }
+dl div + div { border-top: 1px solid var(--line); }
+dt { font-weight: 700; }
+.sources { padding-left: 18px; }
+.sources li + li { margin-top: 6px; }
+footer { background: var(--sand); color: var(--ink); margin-inline: -24px; padding: 20px 24px; }
+
+#message { position: absolute; top: 12px; left: 12px; right: 60px; width: fit-content; background: var(--white); border: 1px solid var(--line); padding: 8px 12px; }
+#message:empty { display: none; }
+
+/* Map library parts, matched to the page */
+.maplibregl-popup-content { font: 400 16px/1.45 var(--font); background: var(--white); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: none; padding: 14px 16px; }
+.maplibregl-popup-content h3 { font-size: 1rem; font-weight: 700; padding-right: 20px; margin-bottom: 6px; }
+.maplibregl-popup-content dl div { display: flex; justify-content: space-between; gap: 16px; padding-block: 4px; }
+.maplibregl-popup-content dt { font-weight: 400; color: var(--ink-soft); }
+.maplibregl-popup-content dd { color: var(--ink); text-align: right; }
+.maplibregl-popup-close-button { width: 32px; height: 32px; font-size: 1.25rem; color: var(--ink); }
+.maplibregl-ctrl-group:not(:empty) { border-radius: var(--radius); border: 1px solid var(--line); box-shadow: none; }
+
+@media (max-width: 800px) {
+  main { height: auto; grid-template: "intro" auto "map" 65vh "details" auto / minmax(0, 1fr); }
+  .intro, .details { border-right: 0; padding-inline: 20px; }
+  .map-area { border-block: 1px solid var(--line); }
+  footer { margin-inline: -20px; padding-inline: 20px; }
+}

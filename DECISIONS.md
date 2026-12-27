@@ -1,0 +1,64 @@
+# Decisions log
+Fill these in as you go. This becomes the case study.
+
+- [x] What counts as "in the floodplain": any overlap, centroid, or a minimum overlap share?
+  - **Choice (2026-12-26):** At least 10% of the building footprint is inside the zone. The same rule applies to every tier.
+  - **Why:** Keeps partly covered buildings, but drops slivers that may only reflect a slightly misplaced outline.
+  - **Known limit:** The 10% cutoff is a judgment call, so publish the range alongside the headline.
+  - **Sensitivity (Wake, 1% zone, before excluding small structures):** any overlap 2,796; at least 10% 2,267; at least 25% 2,026; at least 50% 1,775; centroid 1,768.
+- [x] Which zones: 1% annual chance only, or 0.2% too? How is floodway treated?
+  - **Choice (2026-12-26):** The headline is the 1% annual chance zone (A, AE, AO, including floodway). Floodway, 0.2% annual chance and 1% future conditions are reported as separate tiers.
+  - **Why:** The headline stays comparable with other studies, and different probabilities are not mixed in one number.
+  - **Floodway:** Part of the 1% zone, so it is reported as "of which, in the floodway" and never added on top.
+  - **Not exposure:** Plain "X" polygons (minimal hazard) are left out of the join.
+  - **Alternatives considered:** 1% only; 1% and 0.2% combined.
+- [x] Which flood data source and effective date?
+  - **Choice (2026-12-26):** NC Floodplain Mapping Program (NCFMP), effective flood hazard areas.
+  - **Why:** NCFMP is the authority for North Carolina's flood maps, and supplies its data to FEMA.
+  - **Alternative considered:** FEMA National Flood Hazard Layer (NFHL).
+  - **Service:** https://spartagis.ncem.org/arcgis/rest/services/Public/FRIS_FloodZones/MapServer/2
+  - **Date:** Wake County's countywide maps took effect 2022-07-19. The layer has no effective date field, so each download records its own date (`download_date`). Pilot download: 2026-12-26.
+  - **Known limit:** FEMA lists 17 later map revisions for Wake. Inside their areas, the state's 1% zones closely match FEMA's for the 4 revisions effective through 2023-03, but differ for the 13 effective from 2024-04 on (about 16 ha of mismatch in total, against about 197 km2 of 1% zone countywide). Checked 2026-12-26.
+- [x] Which county boundary?
+  - **Choice (2026-12-26):** NC Geodetic Survey (NCGS), North Carolina State and County Boundary Polygons.
+  - **Why:** NCGS is the state authority for county boundaries, matching the choice of NCFMP for flood zones.
+  - **Service:** https://services1.arcgis.com/YBWrN5qiESVpqi92/arcgis/rest/services/ncgs_state_county_boundary/FeatureServer/0
+  - **Known limit:** NCGS says most county boundaries have not been surveyed and use the best available map data.
+  - **Alternative considered:** US Census TIGERweb. For Wake, 13 buildings change county between the two, and the headline stays at 1,654.
+- [x] Which county does a border building belong to?
+  - **Choice (2026-12-26):** The county containing the building's centroid.
+  - **Why:** Each building belongs to exactly one county, so nothing is counted twice when this scales to the state.
+- [x] Which structures to exclude (sheds, very small footprints)?
+  - **Choice (2026-12-26):** Leave out structures under 400 sq ft unless they are labeled as homes. This applies to the exposed counts and the county total.
+  - **Why:** 81% of Wake buildings have no type label, so size has to do most of the work. The cutoff removes 97% of labeled sheds (12,636 of 13,041), while only 11 of 16,606 labeled houses are that small. Keeping labeled homes protects 142 small mobile homes.
+  - **Known limit:** Small homes with no label are dropped, and 405 larger labeled sheds remain.
+  - **Alternatives considered:** no cutoff; under 200 sq ft; under 400 sq ft with no exception for homes.
+  - **Result (Wake):** 375,259 buildings included, 1,654 (0.44%) in the 1% zone. Under other overlap rules: any overlap 2,151; at least 25% 1,431; at least 50% 1,206; centroid 1,200.
+- [x] Projected coordinate system for area and distance work?
+  - **Choice (2026-12-26):** NC State Plane, US survey feet (EPSG:2264). Areas are in square feet. Changed the same day from the meters version (EPSG:32119).
+  - **Why:** Designed for North Carolina, the flood layer's native system, works well for both area and distance, and area error was at most 0.025% at five test sites across the state.
+  - **Alternatives considered:** US Albers (EPSG:5070), UTM 17N (EPSG:32617, up to 0.5% area error on the Outer Banks), State Plane meters (EPSG:32119, same accuracy). Web Mercator is for display only.
+- [x] Sample size and method for the hand audit?
+  - **Choice (2026-12-26):** 300 buildings by group: 200 exposed (120 of 1,507 OpenStreetMap, 50 of 106 Microsoft, 30 of 41 Esri) and 100 of 497 near misses (touching the 1% zone, but under the 10% cutoff).
+  - **Why:** Checks for buildings wrongly counted and wrongly left out, with enough from each outline source to compare them.
+  - **Method:** Random within each group with a fixed seed, shuffled, and reviewed without showing the group. Imagery is NC OneMap's latest (February 2025 at the Wake location checked).
+  - **Weighting:** Groups are sampled at different rates, so weight results back to group size before quoting an overall error rate.
+  - **Known limit:** Does not find buildings missing from Overture, or errors among buildings that do not touch the 1% zone.
+  - **Alternative considered:** 200 exposed buildings only.
+  - **Reviewed (2026-12-26):** The first 150 of the shuffled 300, a stopping point set by order and not by results: 104 exposed and 46 near misses.
+  - **Result, exposed:** About 6.0% have no building in the imagery (95% interval 2.8% to 13.3%), weighted by source. OpenStreetMap 3 of 60, Microsoft 6 of 29, Esri 1 of 15. Another 8 were unsure or unanswered; if all were wrong, the rate would be 11.7%.
+  - **Result, near misses:** 6 of 46 were judged to be at least 10% in the zone. All 6 had outlines marked as matching and measured shares of 5.8% to 9.8%, so this mostly reflects how hard 10% is to judge by eye. No near miss was moved into the zone by a bad outline.
+- [x] Which ground elevation source and method?
+  - **Choice (2026-12-26):** NC OneMap's statewide lidar grid (DEM03, 3.125 ft cells), using the lowest ground within each footprint, in feet.
+  - **Why:** The state source matches the flood zone and boundary choices and is already in State Plane feet. The lowest ground is where water would reach a building first.
+  - **Service:** https://services.nconemap.gov/secure/rest/services/Elevation/DEM03/ImageServer
+  - **Known limit:** This is ground level, not first floor height. Ground under a roof is estimated from its surroundings. The service does not state a collection date. The lowest cell is sensitive to outline errors, so the footprint average is stored too.
+  - **Alternatives considered:** USGS 1 meter and 10 meter grids; footprint average; center point.
+- [x] What does the web map show? Approved 2026-12-26.
+  - **Choice:** Dots for exposed buildings when zoomed out, and outlines for all included buildings when zoomed in. Each building is drawn once, in the strictest zone: floodway, rest of 1%, 0.2%, then future conditions.
+  - **Counting change:** One building was in both the 0.2% and future conditions counts. It now counts only as 0.2%, so future conditions is 266 instead of 267. The headline is unchanged.
+  - **Design:** The map keeps its original gray, blue, orange and green colors, by choice. The panel around it follows the Terrain style guide in the portfolio-site repo.
+- [ ] Datum offset: keep the WGS84 match, or convert everything to NAD83?
+  - **Issue:** The state's server moves flood zones about 2.7 ft (NAD83 to WGS84) on export, and DuckDB does not move them back. Overture's outlines are also labeled WGS84, so the join compares like with like.
+  - **Size:** If the outlines actually follow NAD83, the 1% count would be 1,661 instead of 1,654 (65 buildings change). The audit should show which fits better.
+  - **Handled so far:** The audit page corrects the photo position. The join is unchanged.

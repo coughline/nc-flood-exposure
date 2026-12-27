@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="How many buildings in Wake County, North Carolina sit in a mapped floodplain, and where they are.">
+<title>Every building’s flood exposure: Wake County, NC</title>
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main>
+  <header class="intro">
+    <p class="muted">Wake County, North Carolina (pilot)</p>
+    <h1>Every building’s flood exposure</h1>
+    <p class="headline"><strong id="headline">…</strong>
+      <span>of <span id="total">…</span> buildings are in the mapped 1% annual chance floodplain. That is <span id="share">…</span>.</span></p>
+  </header>
+
+  <section class="map-area" aria-label="Map">
+    <div id="map"></div>
+    <p id="message" role="status"></p>
+  </section>
+
+  <div class="details">
+    <section>
+      <h2>Buildings by zone</h2>
+      <ul class="legend" id="legend"></ul>
+      <p class="muted small">Each building is counted once, in the strictest zone it falls in.
+        Zoom in for building outlines, then select one for details.</p>
+      <label class="toggle"><input type="checkbox" id="zones" checked> Shade the flood zones</label>
+    </section>
+
+    <section>
+      <h2>What counts</h2>
+      <dl>
+        <div><dt>Exposed</dt><dd>At least 10% of the building’s footprint is inside the zone. This is location only, not flood risk or damage.</dd></div>
+        <div><dt>1% annual chance</dt><dd>At least a 1 in 100 chance of flooding in any year, as mapped. The floodway is the part of this zone that carries the main flow.</dd></div>
+        <div><dt>Left out</dt><dd>Structures under 400 square feet, such as sheds, unless labeled as homes.</dd></div>
+      </dl>
+    </section>
+
+    <section>
+      <h2>How sure is this?</h2>
+      <p>I checked 104 of the exposed buildings against aerial imagery by hand. After weighting,
+        about 6% had no building there (95% interval 3% to 13%).</p>
+      <p>The total also depends on the overlap rule. Other reasonable rules give between 1,200 and 2,151 buildings.</p>
+      <p>Ground elevation is the lowest ground under the building, not its first floor.</p>
+    </section>
+
+    <section>
+      <h2>Sources</h2>
+      <ul class="sources">
+        <li>Buildings: <a href="https://overturemaps.org">Overture Maps Foundation</a>, release <span id="release">…</span>. Includes data from OpenStreetMap contributors, Microsoft and Esri Community Maps.</li>
+        <li>Flood zones: <a href="https://flood.nc.gov">NC Floodplain Mapping Program</a>, effective maps, downloaded <span id="flood-date">…</span>. Some map revisions from 2024 on may be missing.</li>
+        <li>County boundary: North Carolina Geodetic Survey.</li>
+        <li>Ground elevation: <a href="https://www.nconemap.gov">NC OneMap</a> lidar.</li>
+      </ul>
+      <p><strong>This is not an official flood determination.</strong> For a specific property, use the state’s
+        <a href="https://fris.nc.gov">Flood Risk Information System</a>.</p>
+    </section>
+
+    <footer>Personal learning project. Views are my own.</footer>
+  </div>
+</main>
+<noscript>This map needs JavaScript.</noscript>
+<script src="vendor/pmtiles.js"></script>
+<script type="module" src="map.js"></script>
+</body>
+</html>

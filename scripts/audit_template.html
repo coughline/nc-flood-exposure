@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Building audit</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.45 system-ui, sans-serif; color: #1d2529; background: #f5f6f6; }
+  main { max-width: 1240px; margin: 0 auto; padding: 16px; display: grid;
+         grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; }
+  @media (max-width: 900px) { main { grid-template-columns: minmax(0, 1fr); } }
+  h1 { font-size: 20px; margin: 0; }
+  #view { position: relative; aspect-ratio: 4 / 3; background: #ccd2d4; overflow: hidden; }
+  #view img, #view svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #status { position: absolute; left: 12px; top: 12px; margin: 0; padding: 4px 8px; background: #fff; }
+  #status:empty { display: none; }
+  #zone { fill: #1f8fff; fill-opacity: .22; stroke: #7cc4ff; }
+  #outline { fill: none; stroke: #ffe14d; }
+  path { stroke-width: 2.5; vector-effect: non-scaling-stroke; fill-rule: evenodd; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+  button { font: inherit; padding: 7px 12px; border: 1px solid #87949a; border-radius: 6px;
+           background: #fff; color: inherit; cursor: pointer; }
+  button:hover { background: #e8eced; }
+  button[aria-pressed="true"] { background: #17506f; border-color: #17506f; color: #fff; }
+  button:disabled { opacity: .45; cursor: default; }
+  fieldset { border: 0; border-top: 1px solid #c8cfd2; margin: 14px 0 0; padding: 12px 0 0; }
+  legend { font-weight: 600; float: left; width: 100%; margin-bottom: 8px; }
+  fieldset .row { clear: both; margin: 0; }
+  fieldset.current legend { color: #17506f; text-decoration: underline; text-underline-offset: 4px; }
+  textarea { width: 100%; font: inherit; padding: 8px; border: 1px solid #87949a; border-radius: 6px; }
+  label { display: block; margin: 14px 0 4px; font-weight: 600; }
+  p { margin: 8px 0; }
+  .small { font-size: 14px; color: #46545b; }
+</style>
+</head>
+<body>
+<main>
+  <section aria-label="Imagery">
+    <div id="view">
+      <img id="photo" alt="Aerial imagery around the sampled building">
+      <svg id="overlay" preserveAspectRatio="none" aria-hidden="true"><path id="zone"/><path id="outline"/></svg>
+      <p id="status" role="status"></p>
+    </div>
+    <div class="row">
+      <button id="in">Zoom in (+)</button>
+      <button id="out">Zoom out (−)</button>
+      <button id="tOutline" aria-pressed="true">Outline (O)</button>
+      <button id="tZone" aria-pressed="true">1% zone (Z)</button>
+      <a id="map" target="_blank" rel="noopener noreferrer">Open in OpenStreetMap</a>
+    </div>
+    <p class="small">Yellow is the mapped building outline. Blue is the 1% annual chance zone.
+      Imagery: NC OneMap, latest available.</p>
+  </section>
+  <section aria-label="Verdict">
+    <h1 id="title"></h1>
+    <p id="progress"></p>
+    <div id="questions"></div>
+    <label for="note">Note (optional)</label>
+    <textarea id="note" rows="2"></textarea>
+    <div class="row">
+      <button id="prev">Previous (←)</button>
+      <button id="next">Next (→)</button>
+      <button id="todo">Next unreviewed</button>
+    </div>
+    <div class="row"><button id="save">Download verdicts (CSV)</button></div>
+    <p class="small">Keys 1, 2 and 3 answer the underlined question. Verdicts are kept in this
+      browser only, so download the CSV when you stop.</p>
+  </section>
+</main>
+<script>
+const ITEMS = __ITEMS__;
+const KEY = "building-audit-__SEED__";
+const IMAGERY = "https://services.nconemap.gov/secure/rest/services/Imagery/Orthoimagery_Latest/ImageServer/exportImage";
+const QUESTIONS = [
+  ["building", "Is there a building here?"],
+  ["outline", "Does the outline match it well?"],
+  ["in_zone", "Is at least 10% of the real building in the blue zone?"],
+];
+const ANSWERS = ["yes", "no", "unsure"];
+const $ = id => document.getElementById(id);
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
+let at = 0, zoom = 1, timer;
+
+const verdict = item => saved[item.id] || {};
+const pending = v => QUESTIONS.find(([q]) => !v[q])?.[0];
+const done = item => !pending(verdict(item));
+
+function store(item, changes) {
+  saved[item.id] = { ...verdict(item), ...changes, reviewed_at: new Date().toISOString() };
+  try { localStorage.setItem(KEY, JSON.stringify(saved)); }
+  catch { $("status").textContent = "This browser isn't saving verdicts. Download the CSV before closing."; }
+}
+
+function answer(question, value) {
+  const item = ITEMS[at], changes = { [question]: value };
+  // With no building, the other two questions don't apply.
+  if (question === "building") {
+    const old = verdict(item);
+    if (value === "no") Object.assign(changes, { outline: "n/a", in_zone: "n/a" });
+    else if (old.building === "no") Object.assign(changes, { outline: "", in_zone: "" });
+  }
+  store(item, changes);
+  drawVerdict();
+}
+
+function drawVerdict() {
+  const item = ITEMS[at], v = verdict(item), current = pending(v);
+  $("title").textContent = `Building ${item.n} of ${ITEMS.length}`;
+  $("progress").textContent = `${ITEMS.filter(done).length} reviewed`;
+  $("questions").replaceChildren(...QUESTIONS.map(([q, text]) => {
+    const set = document.createElement("fieldset"), legend = document.createElement("legend");
+    const row = document.createElement("div");
+    legend.textContent = text;
+    set.className = q === current ? "current" : "";
+    row.className = "row";
+    ANSWERS.forEach((a, i) => {
+      const b = document.createElement("button");
+      b.textContent = `${i + 1} ${a[0].toUpperCase()}${a.slice(1)}`;
+      b.setAttribute("aria-pressed", v[q] === a);
+      b.disabled = v[q] === "n/a";
+      b.onclick = () => answer(q, a);
+      row.append(b);
+    });
+    set.append(legend, row);
+    return set;
+  }));
+  $("prev").disabled = at === 0;
+  $("next").disabled = at === ITEMS.length - 1;
+}
+
+function drawMap() {
+  const item = ITEMS[at], w = item.reach * zoom, h = w * 0.75;
+  $("overlay").setAttribute("viewBox", `${-w} ${-h} ${2 * w} ${2 * h}`);
+  $("outline").setAttribute("d", item.outline);
+  $("zone").setAttribute("d", item.zone);
+  $("in").disabled = zoom <= 0.5;
+  $("out").disabled = zoom >= 4;
+  $("map").href = `https://www.openstreetmap.org/?mlat=${item.lat}&mlon=${item.lon}#map=19/${item.lat}/${item.lon}`;
+  const query = new URLSearchParams({
+    bbox: [item.x - w, item.y - h, item.x + w, item.y + h].join(","),
+    bboxSR: 2264, imageSR: 2264, size: "1000,750", format: "jpg", f: "image" });
+  $("photo").removeAttribute("src");
+  $("status").textContent = "Loading imagery…";
+  clearTimeout(timer);
+  timer = setTimeout(() => { $("photo").src = `${IMAGERY}?${query}`; }, 150);
+}
+
+function go(i) {
+  if (i < 0 || i >= ITEMS.length) return;
+  at = i; zoom = 1;
+  $("note").value = verdict(ITEMS[at]).note || "";
+  drawVerdict(); drawMap();
+}
+function scale(f) { const z = zoom * f; if (z >= 0.5 && z <= 4) { zoom = z; drawMap(); } }
+function toggle(button, shape) {
+  const on = $(button).getAttribute("aria-pressed") !== "true";
+  $(button).setAttribute("aria-pressed", on);
+  $(shape).style.display = on ? "" : "none";
+}
+function nextTodo() {
+  const order = [...ITEMS.keys()].map(i => (at + 1 + i) % ITEMS.length);
+  const i = order.find(i => !done(ITEMS[i]));
+  if (i === undefined) $("status").textContent = "All buildings are reviewed.";
+  else go(i);
+}
+function download() {
+  const quote = t => `"${String(t ?? "").replaceAll('"', '""')}"`;
+  const fields = ["building", "outline", "in_zone", "note", "reviewed_at"];
+  const lines = ITEMS.filter(i => saved[i.id]).map(i =>
+    [i.n, i.id, ...fields.map(f => verdict(i)[f])].map(quote).join(","));
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([["n,id," + fields.join(","), ...lines].join("\n")], { type: "text/csv" }));
+  link.download = "audit_verdicts.csv";
+  link.click();
+}
+
+$("photo").onload = () => { $("status").textContent = ""; };
+$("photo").onerror = () => { $("status").textContent = "Imagery didn't load. Zoom or change buildings to try again."; };
+$("in").onclick = () => scale(0.5);
+$("out").onclick = () => scale(2);
+$("tOutline").onclick = () => toggle("tOutline", "outline");
+$("tZone").onclick = () => toggle("tZone", "zone");
+$("prev").onclick = () => go(at - 1);
+$("next").onclick = () => go(at + 1);
+$("todo").onclick = nextTodo;
+$("save").onclick = download;
+$("note").oninput = e => store(ITEMS[at], { note: e.target.value });
+document.onkeydown = e => {
+  if (e.target.tagName === "TEXTAREA" || e.ctrlKey || e.metaKey || e.altKey) return;
+  const keys = { "+": () => scale(0.5), "=": () => scale(0.5), "-": () => scale(2),
+    o: $("tOutline").onclick, z: $("tZone").onclick,
+    ArrowLeft: () => go(at - 1), ArrowRight: () => go(at + 1) };
+  const action = keys[e.key] || keys[e.key.toLowerCase()];
+  const question = pending(verdict(ITEMS[at]));
+  if (action) action();
+  else if (question && ANSWERS[e.key - 1]) answer(question, ANSWERS[e.key - 1]);
+  else return;
+  e.preventDefault();
+};
+go(Math.max(0, ITEMS.findIndex(i => !done(i))));
+</script>
+</body>
+</html>
