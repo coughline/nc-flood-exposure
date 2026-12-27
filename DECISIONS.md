@@ -48,6 +48,7 @@ Fill these in as you go. This becomes the case study.
   - **Reviewed (2026-12-26):** The first 150 of the shuffled 300, a stopping point set by order and not by results: 104 exposed and 46 near misses.
   - **Result, exposed:** About 6.0% have no building in the imagery (95% interval 2.8% to 13.3%), weighted by source. OpenStreetMap 3 of 60, Microsoft 6 of 29, Esri 1 of 15. Another 8 were unsure or unanswered; if all were wrong, the rate would be 11.7%.
   - **Result, near misses:** 6 of 46 were judged to be at least 10% in the zone. All 6 had outlines marked as matching and measured shares of 5.8% to 9.8%, so this mostly reflects how hard 10% is to judge by eye. No near miss was moved into the zone by a bad outline.
+  - **Accepted as is (2026-12-26):** Building 99 has no third answer and counts as unsure. Buildings 1 and 2 may have been answered before a 2.7 ft photo misalignment was fixed, and were not rechecked.
 - [x] Which ground elevation source and method?
   - **Choice (2026-12-26):** NC OneMap's statewide lidar grid (DEM03, 3.125 ft cells), using the lowest ground within each footprint, in feet.
   - **Why:** The state source matches the flood zone and boundary choices and is already in State Plane feet. The lowest ground is where water would reach a building first.
@@ -58,7 +59,9 @@ Fill these in as you go. This becomes the case study.
   - **Choice:** Dots for exposed buildings when zoomed out, and outlines for all included buildings when zoomed in. Each building is drawn once, in the strictest zone: floodway, rest of 1%, 0.2%, then future conditions.
   - **Counting change:** One building was in both the 0.2% and future conditions counts. It now counts only as 0.2%, so future conditions is 266 instead of 267. The headline is unchanged.
   - **Design:** The map keeps its original gray, blue, orange and green colors, by choice. The panel around it follows the Terrain style guide in the portfolio-site repo.
-- [ ] Datum offset: keep the WGS84 match, or convert everything to NAD83?
+- [x] Datum offset: keep the WGS84 match, or convert everything to NAD83?
+  - **Choice (2026-12-26):** Keep the WGS84 match.
+  - **Why:** Both sources are labeled WGS84, and the alternative would move the 1% count by only 7 buildings.
   - **Issue:** The state's server moves flood zones about 2.7 ft (NAD83 to WGS84) on export, and DuckDB does not move them back. Overture's outlines are also labeled WGS84, so the join compares like with like.
-  - **Size:** If the outlines actually follow NAD83, the 1% count would be 1,661 instead of 1,654 (65 buildings change). The audit should show which fits better.
-  - **Handled so far:** The audit page corrects the photo position. The join is unchanged.
+  - **Size:** If the outlines actually follow NAD83, the 1% count would be 1,661 instead of 1,654 (65 buildings change). The audit did not settle which fits better.
+  - **Handling:** The audit page corrects the photo position. The join is unchanged.
