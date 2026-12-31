@@ -26,6 +26,11 @@ main {
 }
 .intro { grid-area: intro; padding: 24px; background: var(--deep); color: var(--white); }
 .intro .muted { color: inherit; }
+.intro :focus-visible { outline-color: var(--sand); }
+.site { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 20px; margin: -14px 0 6px; }
+.site a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+.site a:first-child { font-size: 20px; font-weight: 700; }
+.site a:hover { text-decoration: underline; }
 .map-area { grid-area: map; position: relative; }
 .details { grid-area: details; overflow-y: auto; padding: 0 24px; border-right: 1px solid var(--line); }
 #map { position: absolute; inset: 0; background: #eeede6; }
